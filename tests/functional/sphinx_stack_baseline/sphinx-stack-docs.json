@@ -1,6 +1,6 @@
 {
-  "base_sha": "36a13bc810755ea0d672ceefb7230da963423b54",
-  "collected_at": "2026-10-21T09:25:56+08:00",
+  "base_sha": "11761e212beda0d164345e66ad0bebe6d3508444",
+  "collected_at": "2026-12-11T11:52:57+08:00",
   "uris": [
     "#bridge-project-and-docs-builds",
     "#build",
@@ -242,8 +242,8 @@
     "https://sphinx-sitemap.readthedocs.io/en/latest/index.html",
     "https://sphinx-sitemap.readthedocs.io/en/latest/sitemap.xml",
     "https://sphinx-sitemap.readthedocs.io/sitemap.xml",
-    "https://sphinxcontrib-mermaid-demo.readthedocs.io/en/latest/#config-values",
     "https://sphinxcontrib-mermaid-demo.readthedocs.io/en/latest/index.html",
+    "https://sphinxcontrib-mermaid-demo.readthedocs.io/en/latest/src/configuration.html",
     "https://sphinxcontrib-rust.readthedocs.io/en/stable/",
     "https://structurizr.com/",
     "https://swagger.io/tools/swagger-ui/",

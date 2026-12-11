@@ -50,8 +50,9 @@ class Project(NamedTuple):
         projects, and the 3.11 microcloud's docs requirements need.
     :param base_branch: the helper's ``BASE_BRANCH``: the branch whose
         baseline to collect, empty meaning the project's
-        ``repo_default_branch``. microcloud's docs live on ``v3-edge``, but
-        its conf.py names ``main`` as the default, so the tests must say so.
+        ``repo_default_branch`` (all four projects use the old name).
+        microcloud's docs live on ``v3-edge``, but its conf.py names
+        ``main`` as the default, so the tests must say so.
     """
 
     branch: str
@@ -62,16 +63,16 @@ class Project(NamedTuple):
 
 
 # Reference projects, pinned to branch heads: sphinx-stack-docs, jubilant,
-# and pebble as of 2026-10-21, microcloud's v3-edge as of 2026-10-28. To move
+# and pebble as of 2026-12-11, microcloud's v3-edge as of 2026-12-11. To move
 # a pin, update the SHA here and regenerate the expected URI set in
 # tests/functional/sphinx_stack_baseline/.
 PROJECTS = {
-    "sphinx-stack-docs": Project("main", "36a13bc810755ea0d672ceefb7230da963423b54"),
-    "jubilant": Project("main", "15103ef6039e596d4c236802fa110b43d0a8d106"),
-    "pebble": Project("master", "26a687d0cf37ceb685f0e1daf2ff5296dc156736"),
+    "sphinx-stack-docs": Project("main", "11761e212beda0d164345e66ad0bebe6d3508444"),
+    "jubilant": Project("main", "3398cdd82f00e92b7e4ca85199d540bc9d9e913d"),
+    "pebble": Project("master", "075b2c47ba39f157030188b0757829ac377e1ab9"),
     "microcloud": Project(
         "v3-edge",
-        "2c3a8bbd64b91f3943c1a17d1283b44ed500bbfa",
+        "3dacd1d1d6c681eaf1937ab99f45d3e5fb70a039",
         docs_dir="doc",
         docs_python="3.11",
         base_branch="v3-edge",
@@ -122,7 +123,7 @@ def _baseline(docs: Path, project: Project) -> Path:
     where the project's conf.py imports resolve. The project venvs don't
     install sphinx-linkcheck-diff, so the helper runs from this source tree.
     ``BASE_BRANCH`` routes the helper to the project's base branch; empty
-    means its ``repo_default_branch``.
+    means its branch setting from ``html_context``.
     """
     result = subprocess.run(
         [
@@ -150,8 +151,8 @@ def _pinned_docs(repo: str, project: Project, tmp_path: Path) -> Path:
     """Return the docs dir of a clone of ``repo`` with its branch at ``sha``.
 
     The helper fetches the remote matching ``github_url`` and resolves the
-    base branch — ``BASE_BRANCH``, or ``repo_default_branch`` — against it,
-    so the pin must live in the clone's own origin: a local bare mirror of a
+    base branch — ``BASE_BRANCH``, or the project's branch setting — against
+    it, so the pin must live in the clone's own origin: a local bare mirror of a
     fresh GitHub clone with its branch ref pointed at ``sha``. The mirror's
     path ends in ``:canonical/<repo>``, which normalizes to the same slug as
     the project's ``github_url``, so the helper's remote matching, fetch,
@@ -176,12 +177,13 @@ def _pinned_docs(repo: str, project: Project, tmp_path: Path) -> Path:
     # pinned branch, so the clone checks the branch out explicitly.
     _run("git", "clone", "--quiet", "--branch", project.branch, str(mirror), str(work))
     if repo == "sphinx-stack-docs":
-        # The template project's conf.py predates repo_default_branch, which
-        # the helper requires. The patch only affects the conf.py the helper
-        # reads: the collection worktree builds the committed conf.py.
+        # The template project's conf.py sets neither branch name, which the
+        # helper requires. It's the ulwazi-era project, so patch in the
+        # ulwazi name. The patch only affects the conf.py the helper reads:
+        # the collection worktree builds the committed conf.py.
         conf = work / project.docs_dir / "conf.py"
         conf.write_text(
-            conf.read_text() + '\nhtml_context["repo_default_branch"] = "main"\n',
+            conf.read_text() + '\nhtml_context["repo_branch"] = "main"\n',
             encoding="utf-8",
         )
     docs = work / project.docs_dir
