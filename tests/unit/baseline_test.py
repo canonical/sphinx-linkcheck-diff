@@ -104,6 +104,21 @@ def test_setting_unset(context):
         baseline.setting(context, "github_url")
 
 
+def test_setting_alias():
+    context = {"repo_default_branch": "main"}
+    assert baseline.setting(context, "repo_branch", "repo_default_branch") == "main"
+
+
+def test_setting_prefers_primary_name():
+    context = {"repo_branch": "main", "repo_default_branch": "old"}
+    assert baseline.setting(context, "repo_branch", "repo_default_branch") == "main"
+
+
+def test_setting_unset_names_both_aliases():
+    with pytest.raises(RuntimeError, match="repo_branch or repo_default_branch"):
+        baseline.setting({}, "repo_branch", "repo_default_branch")
+
+
 @pytest.mark.parametrize(
     ("remote_url", "github_url"),
     [

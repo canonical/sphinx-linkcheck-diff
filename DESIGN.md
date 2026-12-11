@@ -62,7 +62,7 @@ The helper is `sphinx_stack_baseline(sphinx_opts='')`, exported from the package
 
 The `sphinx_opts` argument carries the project's `SPHINX_OPTS` value. The helper forwards it to `make linkcheck` inside the worktree, so the collect build runs under the same settings as the project's real build.
 
-The helper reads `github_url` and `repo_default_branch` from `html_context` in the docs `conf.py`, finds the git remote matching `github_url`, fetches it, and resolves the base head SHA from the remote-tracking ref. Warnings go to stderr, leaving stdout to the baseline path.
+The helper reads `github_url` and `repo_branch` (or the older `repo_default_branch`) from `html_context` in the docs `conf.py`, finds the git remote matching `github_url`, fetches it, and resolves the base head SHA from the remote-tracking ref. Warnings go to stderr, leaving stdout to the baseline path.
 
 ## **Prerequisites**
 
@@ -107,7 +107,7 @@ linkcheck-diff: install
 
 The target differs from `linkcheck` only in the `export BASE_BRANCH` line, the baseline step, and the `-D` flag. It does not pass `-q`: the per-URL output is the point of the command.
 
-The recipe exports `BASE_BRANCH` into the helper's environment. The helper reads it and falls back to `repo_default_branch` when it's unset or empty, so which branch is the base is the author's intent: `make linkcheck-diff` uses the default branch, and `make linkcheck-diff BASE_BRANCH=1.19-maintenance` collects a maintenance branch's baseline instead. The cache is keyed by SHA, so a repository's default- and maintenance-branch baselines coexist without invalidating each other.
+The recipe exports `BASE_BRANCH` into the helper's environment. The helper reads it and falls back to `repo_branch` (or the older `repo_default_branch`) when it's unset or empty, so which branch is the base is the author's intent: `make linkcheck-diff` uses the default branch, and `make linkcheck-diff BASE_BRANCH=1.19-maintenance` collects a maintenance branch's baseline instead. The cache is keyed by SHA, so a repository's default- and maintenance-branch baselines coexist without invalidating each other.
 
 If the helper fails, it prints one `linkcheck-diff:` line and exits nonzero, which stops the recipe before Sphinx runs.
 

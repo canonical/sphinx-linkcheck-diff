@@ -62,12 +62,18 @@ def html_context(conf_path: Path) -> dict[str, Any]:
     return context
 
 
-def setting(html_context: dict[str, Any], name: str) -> str:
-    """Return a required string value from ``html_context``."""
-    value = html_context.get(name, "")
-    if not value:
-        raise RuntimeError(f"{name} is not set in html_context in docs/conf.py")
-    return str(value)
+def setting(html_context: dict[str, Any], name: str, *aliases: str) -> str:
+    """Return a required string value from ``html_context``.
+
+    Aliases are tried in order when ``name`` is unset, so renamed
+    settings keep working during the transition.
+    """
+    for key in (name, *aliases):
+        value = html_context.get(key, "")
+        if value:
+            return str(value)
+    names = " or ".join((name, *aliases)) if aliases else name
+    raise RuntimeError(f"{names} is not set in html_context in docs/conf.py")
 
 
 def matching_remote(repo_root: Path, github_url: str) -> str:

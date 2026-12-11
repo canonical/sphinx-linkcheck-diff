@@ -18,8 +18,8 @@
 
 # Apply this module as-is if your docs build matches the Canonical Sphinx
 # Stack: a Makefile with ``install`` and ``linkcheck`` targets, and
-# ``github_url`` and ``repo_default_branch`` set in the docs
-# ``html_context``. The linkcheck-diff target runs it with
+# ``github_url`` and ``repo_branch`` (or the older ``repo_default_branch``)
+# set in the docs ``html_context``. The linkcheck-diff target runs it with
 # ``python -m sphinx_linkcheck_diff``.
 #
 # If your project builds its docs differently, vendor this module: copy it
@@ -52,7 +52,7 @@ def sphinx_stack_baseline(sphinx_opts: str = "") -> Path:
     github_url = baseline.setting(html_context, "github_url")
     branch = os.environ.get("BASE_BRANCH", "")
     if not branch:
-        branch = baseline.setting(html_context, "repo_default_branch")
+        branch = baseline.setting(html_context, "repo_branch", "repo_default_branch")
 
     remote = baseline.matching_remote(repo_root, github_url)
     baseline.fetch(remote, repo_root)
