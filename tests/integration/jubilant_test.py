@@ -26,8 +26,9 @@ import pytest
 
 REPO_ROOT = Path(__file__).parents[2]
 
-# jubilant's main as of 2026-10-21, the same pin as the functional tests.
-JUBILANT_SHA = "15103ef6039e596d4c236802fa110b43d0a8d106"
+# jubilant's main as of 2026-12-11. The functional tests keep their own
+# older pin, with expected URI sets to match.
+JUBILANT_SHA = "3398cdd82f00e92b7e4ca85199d540bc9d9e913d"
 
 # The Stack's default SPHINX_OPTS, except -j: with parallel reads Sphinx
 # merges each chunk's domain data in completion order, so which page a
