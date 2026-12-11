@@ -1,0 +1,15 @@
+# soupsieve 2.10 is pinned for Python < 3.11.5 (our minimum is 3.10), and
+# every fix requires 3.11.5+. The vulnerable code paths (CSS selector
+# compilation and parsing) are never exercised: soupsieve is a transitive
+# dependency of the dev-only furo theme's beautifulsoup4.
+[[IgnoredVulns]]
+id = "GHSA-6655-6qjp-jx7x"
+reason = "soupsieve 2.10 is the only release supporting Python 3.10; dev-only transitive dependency, vulnerable CSS parsing paths unused"
+
+[[IgnoredVulns]]
+id = "GHSA-7g44-g9rc-x53w"
+reason = "soupsieve 2.10 is the only release supporting Python 3.10; dev-only transitive dependency, vulnerable CSS parsing paths unused"
+
+[[IgnoredVulns]]
+id = "GHSA-mmhr-3c5m-f64f"
+reason = "soupsieve 2.10 is the only release supporting Python 3.10; dev-only transitive dependency, vulnerable CSS parsing paths unused"
