@@ -33,6 +33,7 @@ The baseline build runs the base branch's own `conf.py` and source code in an is
 ## **What is not checked**
 
 - **Unchanged URLs** — those in the baseline. They exist on the base branch, so they are not new.
+- **Stale URLs** — a URL that has rotted since it was added is in the baseline, so it is not rechecked. Catching rot is a different problem from catching introduction, and it needs a different job, not a different gate. `make linkcheck` checks everything; schedule it if you want rot caught.
 - **Intersphinx links** — these are resolved at build time from remote inventory files, and the resolved URLs are discovered like any other URL, so they appear in the baseline and are ignored in the diff. An unresolvable intersphinx reference is a Sphinx warning, not a linkcheck result.
 
 ## **Failure behavior**
@@ -116,7 +117,7 @@ If the helper fails, it prints one `linkcheck-diff:` line and exits nonzero, whi
 The pip package is `sphinx-linkcheck-diff`, listed in `docs/requirements.txt`. It ships three modules:
 
 - `sphinx_linkcheck_diff._extension` — the extension, registered as `sphinx_linkcheck_diff`.
-- `sphinx_linkcheck_diff.baseline` — the library: the git and JSON plumbing (repo root, `conf.py` execution, remote matching, fetch and fallback, worktree, `output.json` parsing, cache, baseline writing), including the collection driver `collect`, which carries the Stack's defaults (`make install`, `make linkcheck`, `_build/output.json`).
+- `sphinx_linkcheck_diff.baseline` — the library: the git and JSON plumbing (repo root, `conf.py` execution, remote matching, fetch and fallback, worktree, `output.json` parsing, cache, baseline reading and writing), including the collection driver `collect`, which carries the Stack's defaults (`make install`, `make linkcheck`, `_build/output.json`).
 - `sphinx_linkcheck_diff.sphinx_stack_baseline` — the policy module: the entry point and the `html_context` values it requires, exported from the package root as `sphinx_stack_baseline`.
 
 The helper supports standard Sphinx Stack projects by default. If your project builds its docs differently, vendor the policy module: copy `sphinx_stack_baseline.py` into `docs/_dev/` and adapt its wiring. Swap the `html_context` values, or replace a `baseline.*` call with a call to a local function that fits the build. Then point the Makefile recipe at the copy instead of the installed module. The interface is the same: print the baseline path.
@@ -131,6 +132,7 @@ To adopt it in a project:
 # **CI caching**
 
 PR checks must not pay the baseline cost on every run. The cache directory holds one small JSON file per base SHA, and the helper re-resolves the base SHA and validates the file name on every run. A stale entry is a miss followed by recollection, never a wrong baseline. No invalidation logic is needed.
+The cache key determines the meaning of an entry. `baselines/<sha>.json` is the complete URI set of that commit, a fact about the commit itself, independent of who collected it or why. That property is what makes sharing safe. A run can inherit an entry from another scope and use it without trust questions, because the helper validates the file name against the base SHA it resolved itself. Anything derived from a baseline is computed per run and written outside the cache.
 The workflow adds one step before `make linkcheck-diff`:
 
 ```
@@ -144,4 +146,5 @@ The workflow adds one step before `make linkcheck-diff`:
 
 The key can't contain the base SHA, because the SHA isn't known until the run fetches. It doesn't need to be exact: `restore-keys` restores the branch's most recent cache directory, and the helper picks the `<sha>.json` file matching the current base out of it. If the base has moved, the file isn't there, so the run recollects and the post-step saves the updated directory.
 
-Each PR populates its own cache. The first run of a PR collects; re-runs and pushes to the branch reuse the baseline for as long as the base SHA stays put. Runs on `main` reuse the same workflow unchanged: the SHA has just changed, so the restore misses and the run collects.
+Each PR populates its own cache. Re-runs and pushes to the branch reuse the baseline for as long as the base SHA stays put. A PR's first run collects, unless it inherits: when no cache entry exists in the PR's own scope, the cache action falls back to the default branch's scope, and a `linkcheck-diff-` entry saved there may hold the base SHA's baseline already. Whether one exists depends on whether the default branch's CI has run the target since the base SHA appeared.
+Don't arrange for that inheritance. Running the target on the default branch just to warm the cache is extra machinery for a one-time saving per PR. On the default branch the check itself is a no-op: the base branch is the branch being built, so every URL is in the baseline. The inheritance is worth knowing about because it explains why a restore can never produce a wrong baseline, not because it's a pattern to build on.

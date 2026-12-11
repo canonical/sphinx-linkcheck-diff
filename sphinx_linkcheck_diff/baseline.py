@@ -231,6 +231,16 @@ def write_baseline(path: Path, sha: str, uris: list[str]) -> None:
     path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
 
 
+def read_baseline(path: Path) -> list[str]:
+    """Return the URIs of the baseline at ``path``.
+
+    A custom collector reads a cached baseline with this, derives what it
+    needs, and writes the result outside the cache directory.
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return [str(uri) for uri in data["uris"]]
+
+
 def _repo_slug(url: str) -> str:
     """Normalize a GitHub HTTPS or SSH URL to an ``owner/repo`` slug."""
     url = url.strip().rstrip("/").removesuffix(".git")

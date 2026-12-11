@@ -328,3 +328,26 @@ def test_write_baseline_rewrite_stable(tmp_path: Path):
             "https://example.com/b",
         ]
     )
+
+
+def test_read_baseline_round_trip(tmp_path: Path):
+    path = baseline.baseline_path(tmp_path, "abc123")
+    baseline.write_baseline(
+        path, "abc123", ["https://example.com/b", "https://example.com/a"]
+    )
+    assert baseline.read_baseline(path) == [
+        "https://example.com/a",
+        "https://example.com/b",
+    ]
+
+
+def test_read_baseline_supports_derived_artifacts(tmp_path: Path):
+    cache = baseline.baseline_path(tmp_path, "abc123")
+    baseline.write_baseline(
+        cache, "abc123", ["https://example.com/a", "https://example.com/b"]
+    )
+    # A custom collector reads the cache, derives, and writes outside it.
+    derived = tmp_path / "_build" / "derived.json"
+    baseline.write_baseline(derived, "abc123", baseline.read_baseline(cache)[:1])
+    assert baseline.read_baseline(derived) == ["https://example.com/a"]
+    assert derived.parent != cache.parent
