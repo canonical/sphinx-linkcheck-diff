@@ -33,6 +33,7 @@ The baseline build runs the base branch's own `conf.py` and source code in an is
 ## **What is not checked**
 
 - **Unchanged URLs** — those in the baseline. They exist on the base branch, so they are not new.
+- **`linkcheck_ignore` changes** — the baseline build runs the base branch's `conf.py`, so the two sides of the diff can disagree about what is ignored. Removing an ignore entry un-ignores URLs on the check side immediately but not on the baseline side, so the un-ignored URLs surface as introduced and are checked once, on the branch that removed the entry. Adding an entry is harmless in the other direction: the branch stops checking the URLs, and baseline membership only ever suppresses checks. A project cannot quietly un-ignore a link; the change that un-ignores it pays the check.
 - **Stale URLs** — a URL that has rotted since it was added is in the baseline, so it is not rechecked. Catching rot is a different problem from catching introduction, and it needs a different job, not a different gate. `make linkcheck` checks everything; schedule it if you want rot caught.
 - **Intersphinx links** — these are resolved at build time from remote inventory files, and the resolved URLs are discovered like any other URL, so they appear in the baseline and are ignored in the diff. An unresolvable intersphinx reference is a Sphinx warning, not a linkcheck result.
 
