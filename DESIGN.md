@@ -73,6 +73,8 @@ If the remote is missing, `make linkcheck-diff` fails. The error lists the confi
 
 The helper fetches the remote on every run, so the base SHA is the newest commit the remote has. The fetch is best-effort: on a timeout or a network failure it warns on stderr and continues with the remote-tracking ref from the last successful fetch. The baseline is then keyed to a slightly older base, which is preferable to failing the check on a network blip. A first run with no successful fetch on record has no tracking ref to fall back to, so it fails; the failure is the raw `git rev-parse` error rather than the helper's own message. In CI the checkout step has already fetched, so the fallback always has a ref.
 
+`github_url` is a customer-facing Stack setting, not one the collector owns: the theme renders it as the header's GitHub link and builds the edit-this-page and report-issue links from it. The collector reads it because the repo it names is the repo the baseline comes from, and the two meanings coincide in every real case. A project that wants the collector to target a different repo than the reader-facing link can vendor the policy module and swap the `setting` call. If that proves too limiting, the fallback is a custom-named setting with `github_url` as its fallback — a knob to add when someone asks for it, not before.
+
 ## **Isolated baseline collection**
 
 On a cache miss, the helper builds the base branch's docs in a temporary git worktree, using the project's own `make install` and `make linkcheck` targets. Your working tree is not touched, and customized install recipes work unchanged.
