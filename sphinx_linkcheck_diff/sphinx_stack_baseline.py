@@ -34,13 +34,16 @@ from pathlib import Path
 from . import baseline
 
 
-def sphinx_stack_baseline(sphinx_opts: str = "") -> Path:
+def sphinx_stack_baseline(sphinx_opts: str = "") -> Path | None:
     """Return the path of the base branch's baseline, collecting it if needed.
 
     The baseline lists every URI the base branch's docs would check. It is
     cached under ``_dev/.linkcheck-diff/baselines`` in the docs directory
     (the current working directory). The path is printed to stdout for the
     Makefile target to capture.
+
+    Returns ``None`` and prints nothing when HEAD is the base branch tip:
+    the diff is empty by definition, so there is nothing to check.
 
     :param sphinx_opts: the project's ``SPHINX_OPTS``, forwarded to the
         collection build so it runs under the same settings.
@@ -57,6 +60,14 @@ def sphinx_stack_baseline(sphinx_opts: str = "") -> Path:
     remote = baseline.matching_remote(repo_root, github_url)
     baseline.fetch(remote, repo_root)
     sha = baseline.base_sha(repo_root, remote, branch)
+
+    if baseline.head_is_base(repo_root, sha):
+        print(
+            "linkcheck-diff: HEAD is the base branch tip; there are no"
+            " introduced links to check",
+            file=sys.stderr,
+        )
+        return None
 
     baseline_path = baseline.baseline_path(docs_dir, sha)
     if not baseline_path.is_file():

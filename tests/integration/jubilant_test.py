@@ -107,6 +107,21 @@ def _pinned_docs(tmp_path: Path) -> Path:
     work = tmp_path / "work"
     _run("git", "clone", "--quiet", "--branch", "main", str(mirror), str(work))
     _run("git", "switch", "-c", "linkcheck-diff-trial", cwd=work)
+    # The trial branch carries a commit, so HEAD is ahead of the base tip
+    # and the helper's base-branch no-op doesn't fire.
+    _run(
+        "git",
+        "-C",
+        str(work),
+        "-c",
+        "user.name=linkcheck-diff tests",
+        "-c",
+        "user.email=tests@example.com",
+        "commit",
+        "--quiet",
+        "--allow-empty",
+        "--message=trial",
+    )
     docs = work / "docs"
     shutil.copy(
         REPO_ROOT / "tests" / "integration" / "jubilant" / "conf.py",

@@ -126,6 +126,15 @@ def base_sha(repo_root: Path, remote: str, branch: str) -> str:
     return _git("rev-parse", f"{remote}/{branch}", cwd=repo_root).strip()
 
 
+def head_is_base(repo_root: Path, sha: str) -> bool:
+    """Return whether the checked-out HEAD is ``sha``.
+
+    When HEAD is the base tip, the diff is empty by definition: every
+    URI the current build discovers is in the baseline.
+    """
+    return _git("rev-parse", "HEAD", cwd=repo_root).strip() == sha
+
+
 @contextlib.contextmanager
 def worktree(repo_root: Path, sha: str) -> Iterator[Path]:
     """Yield a detached worktree of ``sha``, removing it and its files afterwards."""

@@ -114,6 +114,7 @@ linkcheck: install
 linkcheck-diff: install
 	@export BASE_BRANCH; \
 	BASELINE=$$(. $(DOCS_VENV); python3 -m sphinx_linkcheck_diff '$(SPHINX_OPTS)') || exit 1; \
+	test -z "$$BASELINE" && exit 0; \
 	. $(DOCS_VENV); $(SPHINX_BUILD) -b linkcheck "$(DOCS_SOURCEDIR)" "$(DOCS_BUILDDIR)" $(SPHINX_OPTS) -D linkcheck_diff_baseline="$$BASELINE" || { grep --color -F "[broken]" "$(DOCS_BUILDDIR)/output.txt"; exit 1; }
 
 pa11y: pa11y-install html

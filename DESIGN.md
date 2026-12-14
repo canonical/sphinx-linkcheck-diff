@@ -108,10 +108,13 @@ The SHA makes every entry self-describing: the file name, the `base_sha` field, 
 linkcheck-diff: install
 	@export BASE_BRANCH; \
 	BASELINE=$$(. $(DOCS_VENV); python3 -m sphinx_linkcheck_diff '$(SPHINX_OPTS)') || exit 1; \
+	test -z "$$BASELINE" && exit 0; \
 	. $(DOCS_VENV); $(SPHINX_BUILD) -b linkcheck "$(DOCS_SOURCEDIR)" "$(DOCS_BUILDDIR)" $(SPHINX_OPTS) -D linkcheck_diff_baseline="$$BASELINE" || { grep --color -F "[broken]" "$(DOCS_BUILDDIR)/output.txt"; exit 1; }
 ```
 
 The target differs from `linkcheck` only in the `export BASE_BRANCH` line, the baseline step, and the `-D` flag. It does not pass `-q`: the per-URL output is the point of the command.
+
+When HEAD is the base branch tip, the helper prints nothing and exits 0, and the recipe stops before Sphinx runs: the diff is empty by definition, so there is nothing to check. This makes `make linkcheck-diff` a guaranteed no-op on the base branch, including in a CI run on a push to main. Uncommitted changes on the base branch are not checked; you need to be on a branch.
 
 The recipe exports `BASE_BRANCH` into the helper's environment. The helper reads it and falls back to `repo_branch` (or the older `repo_default_branch`) when it's unset or empty, so which branch is the base is the author's intent: `make linkcheck-diff` uses the default branch, and `make linkcheck-diff BASE_BRANCH=1.19-maintenance` collects a maintenance branch's baseline instead. The cache is keyed by SHA, so a repository's default- and maintenance-branch baselines coexist without invalidating each other.
 

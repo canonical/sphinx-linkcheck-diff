@@ -88,6 +88,9 @@ def checkout(tmp_path: Path) -> Checkout:
     _run("git", "clone", "--quiet", "--bare", str(seed), str(mirror))
     work = tmp_path / "work"
     _run("git", "clone", "--quiet", str(mirror), str(work))
+    # The checkout sits on the feature branch, as a developer's would;
+    # the tests that need HEAD at the base tip switch to main.
+    _run("git", "checkout", "--quiet", "feature-branch", cwd=work)
 
     docs = work / "docs"
     for sha in (main_sha, feature_sha):
@@ -105,8 +108,29 @@ def test_sphinx_stack_baseline(checkout, monkeypatch, capsys):
     assert capsys.readouterr().out.strip() == str(path)
 
 
-def test_sphinx_stack_baseline_base_branch(checkout, monkeypatch):
+def test_sphinx_stack_baseline_on_base_branch_is_a_no_op(checkout, monkeypatch, capsys):
+    # HEAD at the base tip means the diff is empty by definition: the
+    # helper prints nothing to stdout, notes why on stderr, and no
+    # baseline is collected.
     monkeypatch.chdir(checkout.docs)
+    monkeypatch.delenv("BASE_BRANCH", raising=False)
+    _run("git", "checkout", "--quiet", "main", cwd=checkout.docs.parent)
+
+    assert sphinx_stack_baseline() is None
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.strip() == (
+        "linkcheck-diff: HEAD is the base branch tip; there are no"
+        " introduced links to check"
+    )
+
+
+def test_sphinx_stack_baseline_base_branch(checkout, monkeypatch):
+    # BASE_BRANCH routes the baseline to a different branch; the checkout
+    # sits on main so the feature tip is not HEAD and the no-op doesn't fire.
+    monkeypatch.chdir(checkout.docs)
+    _run("git", "checkout", "--quiet", "main", cwd=checkout.docs.parent)
     monkeypatch.setenv("BASE_BRANCH", "feature-branch")
     path = sphinx_stack_baseline()
     assert path == baseline.baseline_path(checkout.docs, checkout.feature_sha)

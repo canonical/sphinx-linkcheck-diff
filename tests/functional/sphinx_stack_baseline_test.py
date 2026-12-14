@@ -176,6 +176,22 @@ def _pinned_docs(repo: str, project: Project, tmp_path: Path) -> Path:
     # The mirror's HEAD is the GitHub default branch, not necessarily the
     # pinned branch, so the clone checks the branch out explicitly.
     _run("git", "clone", "--quiet", "--branch", project.branch, str(mirror), str(work))
+    # The checkout's HEAD is the pinned base tip, which the helper treats
+    # as a guaranteed no-op. The tests exercise collection, so move HEAD
+    # one empty commit ahead of the base.
+    _run(
+        "git",
+        "-C",
+        str(work),
+        "-c",
+        "user.name=linkcheck-diff tests",
+        "-c",
+        "user.email=tests@example.com",
+        "commit",
+        "--quiet",
+        "--allow-empty",
+        "--message=trial",
+    )
     if repo == "sphinx-stack-docs":
         # The template project's conf.py sets neither branch name, which the
         # helper requires. It's the ulwazi-era project, so patch in the
