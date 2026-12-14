@@ -67,9 +67,11 @@ The helper reads `github_url` and `repo_branch` (or the older `repo_default_bran
 
 ## **Prerequisites**
 
-The helper needs a git remote matching `github_url` and one successful fetch before it can resolve the base SHA. `github_url` names the repo the docs describe, which is your upstream when you work from a fork. Add the remote with `git remote add upstream https://github.com/<org>/<project>`.
+The helper needs a git remote matching `github_url`. `github_url` names the repo the docs describe, which is your upstream when you work from a fork. Add the remote with `git remote add upstream https://github.com/<org>/<project>`.
 
-If the remote is missing, or the fetch has never succeeded, `make linkcheck-diff` fails. The error lists the configured remotes and names both remedies: correct `github_url` in `conf.py`, or add a matching remote.
+If the remote is missing, `make linkcheck-diff` fails. The error lists the configured remotes and names both remedies: correct `github_url` in `conf.py`, or add a matching remote.
+
+The helper fetches the remote on every run, so the base SHA is the newest commit the remote has. The fetch is best-effort: on a timeout or a network failure it warns on stderr and continues with the remote-tracking ref from the last successful fetch. The baseline is then keyed to a slightly older base, which is preferable to failing the check on a network blip. A first run with no successful fetch on record has no tracking ref to fall back to, so it fails; the failure is the raw `git rev-parse` error rather than the helper's own message. In CI the checkout step has already fetched, so the fallback always has a ref.
 
 ## **Isolated baseline collection**
 
