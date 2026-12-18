@@ -1,52 +1,96 @@
 # sphinx-linkcheck-diff
 
-<!-- Answer elevator-pitch questions about the extension – What is it? What does it do? What
-essential problem does it solve? -->
+Canonical's [Sphinx Stack](https://github.com/canonical/sphinx-stack) provides a link check command that uses the Sphinx `linkcheck` builder. This command checks every link in a project's docs, which can take _a long time_ and produce distracting failures. When you're working on a branch that only touches a few links, it's extremely wasteful to check every link.
 
-sphinx-linkcheck-diff adds a Sphinx directive that generates a custom greeting.
+sphinx-linkcheck-diff is an extension that enables the `linkcheck` builder to ignore a baseline of assumed-good links. The sphinx-linkcheck-diff package also provides a link "collector" that extracts a baseline from a project's main branch.
+
+**Upshot:** You can use sphinx-linkcheck-diff to check only the links that changed on your development branch, giving you confidence that you didn't introduce any broken links.
 
 ## Basic usage
 
-<!-- Provide a few examples of the extension's most common use cases. Remember the Pareto
-principle! -->
-
-To generate a greeting, add the `hello` directive to your document:
+Once you've [set up your project](#project-setup) and are working on a dev branch, use the following command to check every link your branch introduced:
 
 ```
-.. hello:: world!
+make -C docs linkcheck-diff
 ```
+
+For advice about running this command in CI, see [Update GitHub workflows](#update-github-workflows).
+
+> [!NOTE]
+> If you cloned a fork of the project, your clone must have a Git remote that points at the upstream project. To create a Git remote:
+>
+> ```
+> git remote add upstream https://github.com/<org>/<project>
+> ```
+
+`linkcheck-diff` checks a subset of the URLs that `linkcheck` checks. The commands have identical output formats and pass/fail behavior. `linkcheck_ignore` in `docs/conf.py` applies to both commands.
+
+When you first run `linkcheck-diff` on your dev branch, the collector extracts a baseline from the main branch. The baseline is cached and reused on subsequent runs.
 
 ## Project setup
 
-<!-- Provide the simplest way to install the extension. In most cases, this will
-be via `pip`. -->
+### Prerequisites
 
-sphinx-linkcheck-diff is published on PyPI and can be installed with:
+- Your project uses [Sphinx Stack](https://github.com/canonical/sphinx-stack) version 2.0 or later.
+- `github_url` is set in `docs/conf.py`.
 
-```bash
-pip install sphinx-linkcheck-diff
-```
+If your project doesn't meet these prerequisites, see [Customization](#customization).
 
-After adding sphinx-linkcheck-diff to your Python project, update your conf.py file to include
-sphinx-linkcheck-diff as one of its extensions:
+### Add sphinx-linkcheck-diff to your project
 
-```python
-extensions = ["sphinx_linkcheck_diff"]
-```
+1. Add `sphinx-linkcheck-diff` to `docs/requirements.txt`.
+
+2. Add `sphinx_linkcheck_diff` to `extensions` in `docs/conf.py`.
+
+   If your project uses Sphinx Stack version 3.0 or later, make sure that `repo_branch` in `html_context` is set to your project's main branch.
+
+3. Add a `linkcheck-diff` target to `docs/Makefile`:
+
+   ```Makefile
+   linkcheck-diff: install
+       @export BASE_BRANCH; \
+       BASELINE=$$(. $(DOCS_VENV); python3 -m sphinx_linkcheck_diff '$(SPHINX_OPTS)') || exit 1; \
+       test -z "$$BASELINE" && exit 0; \
+       . $(DOCS_VENV); $(SPHINX_BUILD) -b linkcheck "$(DOCS_SOURCEDIR)" "$(DOCS_BUILDDIR)" $(SPHINX_OPTS) -D linkcheck_diff_baseline="$$BASELINE" || { grep --color -F "[broken]" "$(DOCS_BUILDDIR)/output.txt"; exit 1; }
+   ```
+
+   Remember to indent with tabs instead of spaces.
+
+   Also extend the `clean-doc` target:
+
+   ```Makefile
+   clean-doc:
+       ...
+       rm -rf $(DEV_DIR)/.linkcheck-diff
+   ```
+
+4. Add `_dev/.linkcheck-diff/` to `docs/.gitignore`.
+
+[TODO: provide an example]
+
+### Update GitHub workflows
+
+Our general recommendation is to run `linkcheck-diff` on PRs and `linkcheck` on a schedule.
+
+1. Change `linkcheck` to `linkcheck-diff` in `.github/workflows/docs.yaml`.
+
+   That workflow will run `linkcheck-diff` on PRs and pushes to your project's main branch. It's not worth complicating the workflow to exclude `linkcheck-diff` from pushes to main; `linkcheck-diff` is an immediate no-op when run on main.
+
+2. Add a scheduled workflow that runs `linkcheck`.
+
+[TODO: provide an example]
+
+### Customization
+
+It's possible to customize sphinx-linkcheck-diff to work with projects that don't meet the prerequisites. The typical customization patterns will be documented here as they emerge. In the meantime, please open an issue and describe your project.
 
 ## Community and support
 
-<!-- This is boilerplate. Replace the extension name and GitHub link. -->
+[Report an issue](https://github.com/canonical/sphinx-linkcheck-diff/issues/new)
 
-You can report any issues or bugs on the project's [GitHub
-repository](https://github.com/canonical/sphinx-ext-template).
-
-sphinx-linkcheck-diff is covered by the [Ubuntu Code of
-Conduct](https://ubuntu.com/community/ethos/code-of-conduct).
+sphinx-linkcheck-diff is covered by the [Ubuntu Code of Conduct](https://ubuntu.com/community/ethos/code-of-conduct).
 
 ## License and copyright
-
-<!-- Replace the extension name and, if necessary, the extension's license. -->
 
 sphinx-linkcheck-diff is released under the [GPL-3.0 license](LICENSE).
 
