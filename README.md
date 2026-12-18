@@ -72,7 +72,7 @@ If your project doesn't meet these prerequisites, see [Customization](#customiza
 
 4. Add `_dev/.linkcheck-diff/` to `docs/.gitignore`.
 
-[TODO: provide an example]
+For example, see https://github.com/canonical/charmlint/pull/558.
 
 ### Update GitHub workflows
 
@@ -84,7 +84,7 @@ Our general recommendation is to run `linkcheck-diff` on PRs and `linkcheck` on 
 
 2. Add a scheduled workflow that runs `linkcheck`.
 
-[TODO: provide an example]
+For example, see https://github.com/canonical/charmlint/pull/558.
 
 ### Customization
 
