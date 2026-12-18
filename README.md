@@ -40,6 +40,12 @@ If your project doesn't meet these prerequisites, see [Customization](#customiza
 
 1. Add `sphinx-linkcheck-diff` to `docs/requirements.txt`.
 
+   While sphinx-linkcheck-diff is still in development, add it as a Git dependency:
+
+   ```
+   sphinx-linkcheck-diff @ git+https://github.com/canonical/sphinx-linkcheck-diff@dda57409dfbb603a685a6cac89bc1c13178f2070
+   ```
+
 2. Add `sphinx_linkcheck_diff` to `extensions` in `docs/conf.py`.
 
    If your project uses Sphinx Stack version 3.0 or later, make sure that `repo_branch` in `html_context` is set to your project's main branch.
