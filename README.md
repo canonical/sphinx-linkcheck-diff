@@ -40,7 +40,7 @@ If your project doesn't meet these prerequisites, see [Customization](#customiza
 
 1. Add `sphinx-linkcheck-diff` to `docs/requirements.txt`.
 
-   While sphinx-linkcheck-diff is still in development, add it as a Git dependency:
+   While sphinx-linkcheck-diff is still in early development, add it as a Git dependency:
 
    ```
    sphinx-linkcheck-diff @ git+https://github.com/canonical/sphinx-linkcheck-diff@dda57409dfbb603a685a6cac89bc1c13178f2070
